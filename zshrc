@@ -152,8 +152,12 @@ fi
 
 # setup bat pager
 if (( $+commands[bat] )); then
+
   bat() {
+    setopt localoptions extendedglob
     local name="${@[-1]:-stdin}"
+    name=${name//(#m)[\\?:.%]/\\$MATCH}   # Escape characters that are special in less prompt strings
+    name=${name//\'/\'\\\'\'}             # Escape single quotes so they don't break the outer '...'
     command bat --pager="less -R -K -PM'${name} lines %lt-%lb/%L %pB\%'" "$@"
   }
   alias cat='bat --paging=never'
